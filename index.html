@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Vellingiri Workshop — Borewell Business Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Chart.js for Business Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Fixed Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" id="sidebar-brand-logo">
+          <img src="assets/icons/favicon.svg" alt="Workshop Logo" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title" id="sidebar-business-name">Sri Vellingiri Workshop</div>
+          <div class="brand-subtitle">Borewell &amp; Pipe ERP</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <button class="nav-item active" data-route="dashboard">
+          <span class="nav-icon" data-icon="dashboard"></span>
+          <span>Dashboard</span>
+        </button>
+
+        <div class="nav-section-label">Drilling Operations</div>
+        <button class="nav-item" data-route="customers">
+          <span class="nav-icon" data-icon="users"></span>
+          <span>Customers</span>
+        </button>
+        <button class="nav-item" data-route="jobs">
+          <span class="nav-icon" data-icon="drill"></span>
+          <span>Borewell Jobs</span>
+          <span class="nav-badge" id="nav-badge-jobs">0</span>
+        </button>
+        <button class="nav-item" data-route="sites">
+          <span class="nav-icon" data-icon="mapPin"></span>
+          <span>Site Management</span>
+        </button>
+
+        <div class="nav-section-label">Workshop &amp; Stock</div>
+        <button class="nav-item" data-route="inventory">
+          <span class="nav-icon" data-icon="layers"></span>
+          <span>Pipe Inventory</span>
+          <span class="nav-badge" id="nav-badge-lowstock" style="display:none;">0</span>
+        </button>
+        <button class="nav-item" data-route="equipment">
+          <span class="nav-icon" data-icon="wrench"></span>
+          <span>Tools &amp; Machinery</span>
+        </button>
+        <button class="nav-item" data-route="suppliers">
+          <span class="nav-icon" data-icon="truck"></span>
+          <span>Suppliers</span>
+        </button>
+
+        <div class="nav-section-label">Accounts &amp; Billing</div>
+        <button class="nav-item" data-route="income">
+          <span class="nav-icon" data-icon="arrowDownCircle"></span>
+          <span>Income</span>
+        </button>
+        <button class="nav-item" data-route="expenses">
+          <span class="nav-icon" data-icon="arrowUpCircle"></span>
+          <span>Expenses</span>
+        </button>
+        <button class="nav-item" data-route="quotations">
+          <span class="nav-icon" data-icon="fileText"></span>
+          <span>Quotations</span>
+        </button>
+        <button class="nav-item" data-route="invoices">
+          <span class="nav-icon" data-icon="receipt"></span>
+          <span>Invoices</span>
+        </button>
+
+        <div class="nav-section-label">Analytics &amp; System</div>
+        <button class="nav-item" data-route="reports">
+          <span class="nav-icon" data-icon="barChart"></span>
+          <span>Reports</span>
+        </button>
+        <button class="nav-item" data-route="settings">
+          <span class="nav-icon" data-icon="settings"></span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>Developed by <strong>ZENTIVO DIGITAL</strong></span>
+        <span id="storage-status-pill" title="LocalStorage Persistence Active">v1.0</span>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+            <span data-icon="menu"></span>
+          </button>
+          <div class="header-page-meta">
+            <div class="header-business-line">
+              <span class="header-business-name" id="header-business-name">Sri Vellingiri Workshop</span>
+              <span class="demo-pill" id="demo-mode-pill" style="display:none;" title="Contains sample demo records">DEMO MODE</span>
+            </div>
+            <div class="header-date" id="header-current-date"></div>
+          </div>
+        </div>
+
+        <div class="header-search">
+          <span data-icon="search"></span>
+          <input type="text" id="global-search-input" placeholder="Search customers, jobs, pipes, invoices..." autocomplete="off" />
+          <div class="global-search-results" id="global-search-results"></div>
+        </div>
+
+        <div class="header-right">
+          <div class="quick-actions-wrap">
+            <button class="btn btn-primary btn-sm" id="quick-actions-btn" type="button">
+              <span data-icon="plus"></span>
+              <span>Quick Add</span>
+            </button>
+            <div class="dropdown-menu" id="quick-actions-menu">
+              <div class="dropdown-header">Quick Actions</div>
+              <button class="dropdown-item" data-quick="new-job"><span data-icon="drill"></span>New Borewell Job</button>
+              <button class="dropdown-item" data-quick="new-customer"><span data-icon="users"></span>Add Customer</button>
+              <button class="dropdown-item" data-quick="new-quotation"><span data-icon="fileText"></span>Create Quotation</button>
+              <button class="dropdown-item" data-quick="new-invoice"><span data-icon="receipt"></span>Create Invoice</button>
+              <button class="dropdown-item" data-quick="new-income"><span data-icon="arrowDownCircle"></span>Record Income</button>
+              <button class="dropdown-item" data-quick="new-expense"><span data-icon="arrowUpCircle"></span>Record Expense</button>
+              <button class="dropdown-item" data-quick="stock-in"><span data-icon="layers"></span>Pipe Stock In</button>
+            </div>
+          </div>
+
+          <div class="notification-wrap">
+            <button class="icon-btn" id="notification-btn" type="button" aria-label="Notifications">
+              <span data-icon="bell"></span>
+              <span class="notif-count" id="notif-count" style="display:none;">0</span>
+            </button>
+            <div class="dropdown-menu notif-panel" id="notification-panel">
+              <div class="dropdown-header">Operational Alerts</div>
+              <div id="notification-list"></div>
+            </div>
+          </div>
+
+          <div class="profile-wrap">
+            <button class="profile-btn" id="profile-btn" type="button">
+              <div class="profile-avatar" id="profile-avatar">SV</div>
+              <div class="profile-info">
+                <div class="profile-name" id="profile-name">Workshop Admin</div>
+                <div class="profile-role" id="profile-role">Owner / Admin</div>
+              </div>
+            </button>
+            <div class="dropdown-menu" id="profile-menu">
+              <div class="dropdown-header">Workspace Session</div>
+              <button class="dropdown-item" data-profile-action="settings"><span data-icon="settings"></span>Business Settings</button>
+              <button class="dropdown-item" data-profile-action="backup"><span data-icon="download"></span>Export Backup (JSON)</button>
+              <button class="dropdown-item" data-profile-action="clear-demo" id="menu-clear-demo-btn"><span data-icon="trash"></span>Clear Demo Data</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content" aria-live="polite"></main>
+
+      <footer class="app-footer">
+        <div><strong id="footer-business-name">Sri Vellingiri Workshop</strong> — Borewell Drilling &amp; Pipe Business Operations</div>
+        <div>Developed by <strong>ZENTIVO DIGITAL</strong> • LocalStorage Edition (Supabase-Ready Architecture)</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Dialog -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog" id="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Dialog</h3>
+        <button class="btn btn-ghost btn-icon-only" id="modal-close-btn" type="button" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Print Root -->
+  <div id="print-root"></div>
+
+  <!-- Modular JavaScript Architecture -->
+  <script src="js/storage.js" defer></script>
+  <script src="js/calculations.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+  <script src="js/customers.js" defer></script>
+  <script src="js/borewell-jobs.js" defer></script>
+  <script src="js/site-management.js" defer></script>
+  <script src="js/inventory.js" defer></script>
+  <script src="js/equipment.js" defer></script>
+  <script src="js/suppliers.js" defer></script>
+  <script src="js/income.js" defer></script>
+  <script src="js/expenses.js" defer></script>
+  <script src="js/quotations.js" defer></script>
+  <script src="js/invoices.js" defer></script>
+  <script src="js/reports.js" defer></script>
+  <script src="js/settings.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
